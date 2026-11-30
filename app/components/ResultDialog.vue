@@ -21,9 +21,9 @@
         <p class="result__label">
           {{ $t("result") }}
         </p>
-        <h1 class="result__name">
+        <h2 class="result__name">
           {{ result }}
-        </h1>
+        </h2>
       </div>
     </app-dialog>
   </div>

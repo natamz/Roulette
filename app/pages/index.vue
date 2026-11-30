@@ -10,7 +10,11 @@
 
     <v-app>
       <v-app-bar elevation="1">
-        <v-app-bar-title>{{ $t("title") }}</v-app-bar-title>
+        <v-app-bar-title>
+          <h1 class="app-title">
+            {{ $t("site_name") }}
+          </h1>
+        </v-app-bar-title>
         <v-btn
           icon
           :aria-label="$t('tutorial_title')"
@@ -49,6 +53,7 @@
             @state-change="stateChange"
             @template-click="onTemplateClick"
           />
+          <about-section />
         </v-container>
       </v-main>
     </v-app>
@@ -87,3 +92,10 @@ export default {
   },
 };
 </script>
+
+<style lang="scss" scoped>
+.app-title {
+  display: inline;
+  font: inherit;
+}
+</style>

@@ -101,8 +101,8 @@ test("項目が増えてスクロールしても、ルーレットと開始ボ�
   await expect(wheel).toBeInViewport({ ratio: 1 });
   await expect(start).toBeInViewport({ ratio: 1 });
 
-  // 一番下までスクロールしても、ルーレットは動かない
-  await page.evaluate(() => window.scrollTo(0, document.documentElement.scrollHeight));
+  // リストの一番下までスクロールしても、ルーレットは動かない（その下の本文まで行くと、一緒に流れる）
+  await page.getByRole("button", { name: "項目を追加" }).evaluate(el => el.scrollIntoView({ block: "end" }));
   expect(await page.evaluate(() => window.scrollY)).toBeGreaterThan(0);
   expect((await wheel.boundingBox())!.y).toBeCloseTo(top, 0);
   await expect(wheel).toBeInViewport({ ratio: 1 });

@@ -16,11 +16,22 @@ function tags(html: string, name: "link" | "meta") {
 }
 
 const pages = [
-  { path: "/", lang: "ja", ogLocale: "ja_JP", title: "webルーレット｜無料で作れる抽選ルーレット", body: "開始" },
-  { path: "/en/", lang: "en", ogLocale: "en_US", title: "Wheel Spinner – Free Random Picker Wheel", body: "Spin" },
+  {
+    path: "/", lang: "ja", ogLocale: "ja_JP", title: "webルーレット｜無料で作れる抽選ルーレット", body: "開始",
+    h1: "webルーレット", h2: ["特長", "よくある質問"],
+  },
+  {
+    path: "/en/", lang: "en", ogLocale: "en_US", title: "Wheel Spinner – Free Random Picker Wheel", body: "Spin",
+    h1: "Wheel Spinner", h2: ["Features", "FAQ"],
+  },
 ];
 
-for (const { path, lang, ogLocale, title, body } of pages) {
+// 見出しの文字（タグの中に別のタグがない前提）
+function headings(html: string, level: number) {
+  return [...html.matchAll(new RegExp(`<h${level}[^>]*>([^<]*)</h${level}>`, "g"))].map(([, text]) => text!.trim());
+}
+
+for (const { path, lang, ogLocale, title, body, h1, h2 } of pages) {
   test(`${path} の title / description / OGP と本文`, async ({ request }) => {
     const html = await getHtml(request, path);
     const meta = tags(html, "meta");
@@ -41,6 +52,15 @@ for (const { path, lang, ogLocale, title, body } of pages) {
     expect(content("twitter:image")).toBe(image);
     expect(content("og:image:alt")).toBeTruthy();
     expect((await request.get(new URL(image).pathname)).ok()).toBeTruthy();
+  });
+
+  test(`${path} に h1 と本文がある（#171）`, async ({ request }) => {
+    const html = await getHtml(request, path);
+    // h1 はアプリバーのサイト名（title と同じ）で、1つだけ
+    expect(headings(html, 1)).toEqual([h1]);
+    // ルーレットの下の本文（AboutSection.vue）。特長の 3 つと、よくある質問の 3 問は h3
+    expect(headings(html, 2)).toEqual(h2);
+    expect(headings(html, 3)).toHaveLength(6);
   });
 
   test(`${path} の lang / canonical / hreflang / og:url`, async ({ request }) => {

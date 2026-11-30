@@ -9,7 +9,7 @@ test("回転すると結果ダイアログに当選した項目が出る", async
 
   const dialog = page.locator(".v-overlay--active");
   await expect(dialog.getByText("結果は・・・")).toBeVisible();
-  const result = await dialog.locator("h1").textContent();
+  const result = await dialog.getByRole("heading").textContent();
   expect(names).toContain(result?.trim());
 });
 

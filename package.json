@@ -33,7 +33,7 @@
   "devDependencies": {
     "@nuxt/eslint": "1.17.0",
     "@playwright/test": "1.65.1",
-    "@types/node": "24.19.2",
+    "@types/node": "24.19.4",
     "eslint": "10.15.0",
     "fake-indexeddb": "6.2.8",
     "serve": "14.2.8",

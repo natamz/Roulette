@@ -4,6 +4,10 @@ on:
   push:
     branches:
       - main
+  # Dependabot の自動マージ（GITHUB_TOKEN でのマージ）では push のワークフローが動かないので、
+  # 公開していない変更が main に残っていないかを1日1回見る（12:23 JST）
+  schedule:
+    - cron: "23 3 * * *"
   workflow_dispatch:
 
 permissions:
@@ -14,7 +18,38 @@ env:
   NUXT_PUBLIC_GAID: ${{ secrets.NUXT_PUBLIC_GAID }}
 
 jobs:
+  check:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+    outputs:
+      needed: ${{ steps.check.outputs.needed }}
+    steps:
+      # 公開すると、gh-pages ブランチに「deploy: <main のコミット>」のコミットが付く
+      - name: Check whether main is already deployed
+        id: check
+        run: |
+          needed=true
+          if [ "$GITHUB_EVENT_NAME" = "schedule" ]; then
+            deployed=$(gh api "repos/$GITHUB_REPOSITORY/commits/gh-pages" --jq .commit.message)
+            if [ "$deployed" = "deploy: $GITHUB_SHA" ]; then needed=false; fi
+          fi
+          echo "needed=$needed" >> "$GITHUB_OUTPUT"
+        env:
+          GH_TOKEN: ${{ github.token }}
+
+  # push のときは ci.yml が自分で動く。自動マージのあとは main で動いていないので、公開の前に動かす
+  ci:
+    needs: check
+    if: github.event_name == 'schedule' && needs.check.outputs.needed == 'true'
+    permissions:
+      contents: read
+    uses: ./.github/workflows/ci.yml
+
   cd:
+    needs: [check, ci]
+    # ci は push と手動の実行では飛ばす。飛ばしたときも公開し、失敗したときは公開しない
+    if: ${{ !failure() && !cancelled() && needs.check.outputs.needed == 'true' }}
     runs-on: ubuntu-latest
 
     steps:
@@ -38,3 +73,5 @@ jobs:
         with:
           github_token: ${{ secrets.GITHUB_TOKEN }}
           publish_dir: ./dist
+          # 開発用の依存だけの更新など、出力が変わらないときもコミットを付け、公開済みと分かるようにする
+          allow_empty_commit: true

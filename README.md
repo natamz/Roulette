@@ -22,7 +22,6 @@ webルーレット（英語版は Wheel Spinner）は、好きな言葉を入れ
 - @nuxtjs/i18n（`/` が日本語、`/en/` が英語）
 - Dexie（IndexedDB）
 - `main` に push すると、GitHub Actions で GitHub Pages にデプロイ
-  - Dependabot の自動マージの分は、1日1回まとめてデプロイ
 
 ## 開発
 

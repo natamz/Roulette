@@ -4,8 +4,6 @@ on:
   push:
     branches:
       - main
-  # gh pages から、公開の前に呼ぶ
-  workflow_call:
 
 permissions:
   contents: read

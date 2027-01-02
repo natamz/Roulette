@@ -9,7 +9,10 @@
     <english-guide />
 
     <v-app>
-      <v-app-bar elevation="1">
+      <v-app-bar
+        elevation="1"
+        :height="appBarHeight"
+      >
         <v-app-bar-title>
           <h1 class="app-title">
             {{ $t("site_name") }}
@@ -46,7 +49,8 @@
         </v-btn>
       </v-app-bar>
 
-      <v-main>
+      <!-- サーバーでは VAppBar の高さが 0 と計算され、JS が動いたときに本文が下にずれるので、はじめから空けておく（#174） -->
+      <v-main :style="{ '--v-layout-top': `${appBarHeight}px` }">
         <v-container>
           <roulette
             ref="roulette"
@@ -67,9 +71,12 @@ import type SettingsDialog from "~/components/SettingsDialog.vue";
 import type Roulette from "~/components/Roulette.vue";
 import type RouletteItem from "~/models/entities/RouletteItem";
 
+const APP_BAR_HEIGHT = 64;
+
 export default {
   data() {
     return {
+      appBarHeight: APP_BAR_HEIGHT,
       isRunning: false,
     };
   },
